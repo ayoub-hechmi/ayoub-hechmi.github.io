@@ -37,12 +37,29 @@ tabs.forEach(tab => tab.addEventListener('click', () => tabs.forEach(t => {
   $(t.dataset.tab).hidden = t !== tab;
 })));
 const box = $('lightbox');
-document.querySelectorAll('.shots img, .track img').forEach(img => img.addEventListener('click', () => {
+document.querySelectorAll('.shots img, .hall-shots img, .track img').forEach(img => img.addEventListener('click', () => {
   box.querySelector('img').src = img.src;
   box.querySelector('img').alt = img.alt;
   box.showModal();
 }));
 box.addEventListener('click', () => box.close());
+
+// ── clay / final render wipe: follows the mouse, drags on touch, arrows on a keyboard
+document.querySelectorAll('.wipe').forEach(wipe => {
+  const slider = wipe.querySelector('input');
+  const show = () => wipe.style.setProperty('--x', `${slider.value}%`);
+  slider.addEventListener('input', show);
+  slider.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = wipe.getBoundingClientRect();
+    slider.value = clamp((e.clientX - r.left) / r.width) * 100;
+    show();
+  });
+});
+
+// ── the teaser has sound, so it never starts by itself and stops once scrolled away
+const sound = new IntersectionObserver(entries => entries.forEach(e => { if (!e.isIntersecting) e.target.pause(); }));
+document.querySelectorAll('video:not([data-auto])').forEach(v => sound.observe(v));
 
 // ── videos play only while on screen
 if (!calm) {
