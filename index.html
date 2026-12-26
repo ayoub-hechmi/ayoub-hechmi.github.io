@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayoub Hechmi · Engineering Portfolio</title>
+<meta name="description" content="Engineering student at INSAT Tunis. Flight simulation, a bionic hand, computer vision and 3D. Take my copter apart, then fly it in your browser.">
+<meta property="og:title" content="Ayoub Hechmi · Engineering Portfolio">
+<meta property="og:description" content="Take my copter apart, then fly it in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231b34c4'/><circle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2.5'/><path d='M16 4v24M4 16h24' stroke='%23ffd23f' stroke-width='2.5'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Caveat:wght@600&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script defer src="js/bundle.js"></script>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="brand" href="#top">AH</a>
+  <div class="links">
+    <a href="#fly">Fly</a>
+    <a href="#hand">Hand</a>
+    <a href="#attendance">Attendance</a>
+    <a href="#twin">Hall</a>
+    <a href="#ml">Vision &amp; ML</a>
+    <a href="#control">Control</a>
+    <a href="#art">Art</a>
+  </div>
+  <button class="mailbtn" data-mail>Email me</button>
+</nav>
+
+<!-- ───────────── HERO: the copter comes apart as you scroll ───────────── -->
+<section id="top" class="hero" data-nav="#1b34c4,#ffffff">
+  <div class="pin">
+    <canvas id="hero-canvas"></canvas>
+    <svg id="hero-lines" aria-hidden="true"></svg>
+    <div id="hero-labels" aria-hidden="true"></div>
+
+    <div class="title" id="hero-title">
+      <p class="mono">Industrial Informatics &amp; Automation · INSAT Tunis · 2027</p>
+      <h1>Ayoub<br>Hechmi</h1>
+      <p class="lede">I build things that fly, grab and see. Looking for a 4–6 month end-of-studies internship, starting February to August 2027.</p>
+      <p class="hand-note">move your mouse, the vanes steer ↗</p>
+    </div>
+
+    <ol class="captions" id="hero-captions">
+      <li>One propeller makes all the thrust.</li>
+      <li><em>Four vanes</em> in its wash do all the steering.</li>
+      <li>I led the simulation: thrust, vane forces, ground effect, reactive torque.</li>
+      <li>Back together. Now go fly it. ↓</li>
+    </ol>
+    <div class="scroll-cue mono" id="scroll-cue">scroll to take it apart</div>
+  </div>
+</section>
+
+<main>
+
+<!-- ───────────── FLY ───────────── -->
+<section id="fly" class="block ink" data-nav="#111114,#ffffff">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <p class="mono">End-of-year team project · 2025–2026</p>
+      <h2>Fly it</h2>
+      <p>Our team built a single-rotor copter and attempted flight tests. <strong>I led the simulation</strong>: a real-time 6-DOF model written in Blender's Python API, flown by gamepad or autonomously through an MQTT pipeline with a Theta*-based path planner.</p>
+      <p class="hand-note">yes, you can crash it</p>
+    </header>
+
+    <div id="sim" tabindex="0" aria-label="Interactive copter flight simulation">
+      <canvas id="sim-canvas"></canvas>
+      <div class="hud hud-tl">
+        <div>ALT <b id="h-alt">0.00</b> m</div>
+        <div>H <b id="h-hs">0.00</b> m/s</div>
+        <div>V <b id="h-vs">0.00</b> m/s</div>
+        <div class="rpm">RPM <b id="h-rpm">0</b></div>
+        <div class="status" id="h-status">Manual</div>
+      </div>
+      <div class="hud-thr"><span>THR</span><div class="bar"><i id="h-thr"></i><s></s></div><b id="h-thr-v">0%</b></div>
+      <div class="hud-vanes"><span>VANES</span><div class="joy"><i id="h-joy"></i></div></div>
+      <div class="map-wrap"><canvas id="map" width="220" height="220"></canvas><span>Click the map: it plans a route and flies there</span></div>
+      <div class="overlay" id="sim-start">
+        <button class="btn solid" id="sim-go" disabled>Loading the copter…</button>
+      </div>
+      <div class="touch" aria-hidden="true">
+        <div class="pad left">
+          <button data-k="fwd">▲</button><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="back">▼</button>
+        </div>
+        <div class="pad right">
+          <button data-k="up">UP</button><button data-k="down">DOWN</button><button data-k="yawl">⟲</button><button data-k="yawr">⟳</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-bar">
+      <button class="btn solid" id="b-mission">▶ Autonomous mission</button>
+      <button class="btn" id="b-obst">New obstacles</button>
+      <button class="btn" id="b-reset">Reset</button>
+      <label><input type="checkbox" id="c-assist" checked> Altitude assist</label>
+    </div>
+    <div class="keys mono">
+      <span><kbd>W</kbd><kbd>S</kbd> forward / back</span>
+      <span><kbd>A</kbd><kbd>D</kbd> left / right</span>
+      <span><kbd>Q</kbd><kbd>E</kbd> turn</span>
+      <span><kbd>Space</kbd><kbd>Shift</kbd> up / down</span>
+      <span>drag to look around · gamepad works · <kbd>Esc</kbd> releases</span>
+    </div>
+    <p class="note">A JavaScript port of the physics in my Blender script (same constants, forces and integration step) on our copter's model. The autopilot and planner here are compact versions written for the browser. Turn altitude assist off to fly it raw, as in Blender.</p>
+
+    <div class="flow" data-flow>
+      <div><b>Planner</b><span>Theta* route</span></div>
+      <div><b>Navigator</b><span>waypoint controller</span></div>
+      <div><b>MQTT</b><span>commands, telemetry</span></div>
+      <div><b>Sim or ESP32</b><span>same messages</span></div>
+    </div>
+
+    <h3 data-reveal>The original, running in Blender</h3>
+    <div class="grid two">
+      <figure data-reveal><video data-auto muted loop playsinline controls preload="none" poster="assets/video/copter-obstacles.jpg" src="assets/video/copter-obstacles.mp4"></video><figcaption>Through the obstacle field, with trail and planned path.</figcaption></figure>
+      <figure data-reveal><video data-auto muted loop playsinline controls preload="none" poster="assets/video/copter-autopilot.jpg" src="assets/video/copter-autopilot.mp4"></video><figcaption>Autonomous flight following planner waypoints.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── HAND (scroll scrubs the render) ───────────── -->
+<section id="hand" class="studio" data-nav="#b9b9b9,#111114">
+  <div class="scrub">
+  <div class="pin">
+    <header class="head">
+      <p class="mono">Team project · simulation self-initiated · 2024–2025</p>
+      <h2>A hand that<br>listens to <em>muscles</em></h2>
+    </header>
+    <canvas id="hand-canvas" width="960" height="540" aria-label="Rendered robotic hand, animated by scrolling"></canvas>
+    <ol class="steps" id="hand-steps">
+      <li><b>Sense</b> EMG sensors read the forearm.</li>
+      <li><b>Classify</b> Machine learning names the gesture.</li>
+      <li><b>Stream</b> It travels over MQTT to Python.</li>
+      <li><b>Move</b> The rig closes the right fingers.</li>
+    </ol>
+    <p class="hand-note">scroll to turn it, or drag it sideways</p>
+  </div>
+  </div>
+  <div class="wrap after">
+    <p class="big" data-reveal>A robotic hand driven by muscle signals, built as a team. <strong>On my own initiative I built its Blender simulation</strong>, with a custom MQTT–Python bridge, to check movements before they ran on the physical prototype.</p>
+    <div class="grid emg">
+      <figure data-reveal><video data-auto muted loop playsinline controls preload="none" poster="assets/video/hand-emg.jpg" src="assets/video/hand-emg.mp4"></video><figcaption>Screen capture: the rig switching gesture as predictions arrive.</figcaption></figure>
+      <div data-reveal>
+        <canvas id="emg" width="700" height="260" aria-label="Decorative muscle signal that reacts to the mouse"></canvas>
+        <p class="mono small">Move over the trace to "flex". A toy signal, not recorded data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── ATTENDANCE ───────────── -->
+<section id="attendance" class="block sun" data-nav="#f6c21a,#111114">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <p class="mono">Research internship, India · July–August 2026 · sole developer</p>
+      <h2>Roll call,<br>in one photo</h2>
+      <p>A face-recognition attendance system designed for classes of up to 60 students, built at Maharishi Markandeshwar (Deemed to be University), from detection to deployment.</p>
+    </header>
+
+    <div class="room">
+      <div id="seats" aria-label="Illustration of a sixty-seat classroom being scanned"></div>
+      <div class="scan" id="scanline"></div>
+      <p class="mono small"><b id="present">0</b> / 60 marked present · illustration, no real faces · hover a seat</p>
+    </div>
+
+    <div class="flow" data-flow>
+      <div><b>RetinaFace</b><span>finds the faces</span></div>
+      <div><b>ArcFace</b><span>512-D embedding</span></div>
+      <div><b>pgvector</b><span>cosine search</span></div>
+      <div><b>FastAPI</b><span>Celery, Redis, Docker</span></div>
+    </div>
+    <div class="stats">
+      <div><b data-count="2" data-pre="~" data-suf=" s">~2 s</b><span>per scan</span></div>
+      <div><b data-count="6" data-suf=" / 6">6 / 6</b><span>end-to-end tests passed</span></div>
+      <div><b data-count="15" data-pre="10–">10–15</b><span>volunteers in live validation</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── HALL ───────────── -->
+<section id="twin" class="block forest" data-nav="#0f5c45,#ffffff">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <p class="mono">Project lead · September 2024</p>
+      <h2>Our hall,<br>in miniature</h2>
+      <p>A 3D digital twin of the INSAT main hall, built to support spatial logistics and media planning. Grab it and spin it.</p>
+    </header>
+    <div id="hall">
+      <canvas id="hall-canvas"></canvas>
+      <span class="hint mono" id="hall-hint">Loading model…</span>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── ML ───────────── -->
+<section id="ml" class="block paper" data-nav="#f2eee3,#111114">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <p class="mono">Coursework and supervised projects · 2025–2026</p>
+      <h2>Teaching<br>machines to see<br><em>(and hear)</em></h2>
+    </header>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="food">Food segmentation</button>
+      <button role="tab" aria-selected="false" data-tab="depth">Robot perception</button>
+      <button role="tab" aria-selected="false" data-tab="audio">Audio denoiser</button>
+      <button role="tab" aria-selected="false" data-tab="ecg">ECG classifier</button>
+    </div>
+
+    <article class="panel" id="food">
+      <div>
+        <h3>FoodSeg103 semantic segmentation</h3>
+        <p>With one teammate, under academic supervision; presented at the HITAF conference at INSAT. A U-Net with a frozen DINOv3 ConvNeXt-S encoder.</p>
+        <div class="bars" data-reveal>
+          <div><span>ResNet101 baseline</span><i style="--w:.083"></i><b>0.083</b></div>
+          <div><span>DINOv3 encoder</span><i style="--w:.474"></i><b>0.474</b></div>
+          <div><span>+ test-time augmentation</span><i style="--w:.491"></i><b>0.491</b></div>
+        </div>
+        <p class="mono small">Mean IoU on the test set.</p>
+      </div>
+      <div class="shots">
+        <img loading="lazy" src="assets/img/foodseg_1_baseline_vs_final_predictions.jpg" alt="Test images with ground truth, baseline and final predictions">
+        <img loading="lazy" src="assets/img/foodseg_2_contribution_per_step.jpg" alt="Contribution of each training step to mean IoU">
+      </div>
+    </article>
+
+    <article class="panel" id="depth" hidden>
+      <div>
+        <h3>Object detection + monocular depth</h3>
+        <p>With one teammate. A single-camera perception pipeline for robotics: Mask R-CNN (Detectron2) instance segmentation combined with Depth Anything V2 to locate each object. AP50 = 0.519 on COCO. Depth values are relative, not metric.</p>
+      </div>
+      <div class="shots">
+        <img loading="lazy" src="assets/img/vision_1_perception_results_table.jpg" alt="Per-object detections with scores, centroids and relative depth">
+        <img loading="lazy" src="assets/img/vision_2_mask_rcnn_architecture.jpg" alt="Mask R-CNN architecture">
+      </div>
+    </article>
+
+    <article class="panel" id="audio" hidden>
+      <div>
+        <h3>U-Net audio denoiser</h3>
+        <p>Team of three, with a faculty mentor. The network treats the spectrogram as an image and predicts a soft mask over the noisy input. +5.35 dB SI-SNR improvement with a model trained for one epoch.</p>
+      </div>
+      <div class="shots">
+        <img loading="lazy" src="assets/img/audio_1_noisy_vs_denoised.jpg" alt="Waveforms and spectrograms before and after denoising">
+      </div>
+    </article>
+
+    <article class="panel" id="ecg" hidden>
+      <div>
+        <h3>ECG arrhythmia classification</h3>
+        <p>With one teammate. A bidirectional LSTM on the MIT-BIH dataset, five heartbeat classes with heavy imbalance: 95% accuracy, and 82–98% recall on the minority classes.</p>
+      </div>
+      <div class="shots">
+        <img loading="lazy" src="assets/img/ecg_1_confusion_matrix.jpg" alt="Confusion matrices for the five heartbeat classes">
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ───────────── CONTROL + INDUSTRY ───────────── -->
+<section id="control" class="block brick" data-nav="#e2482d,#111114">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <p class="mono">Control</p>
+      <h2>Don't let<br>it fall</h2>
+      <p>I worked on a two-wheeled inverted pendulum on a Raspberry Pi Pico, comparing PID and LQR control. Here is a toy version: flick the pole with your mouse and switch controllers.</p>
+    </header>
+    <div class="pend" data-reveal>
+      <canvas id="pendulum" width="1100" height="380" aria-label="Interactive inverted pendulum"></canvas>
+      <div class="pend-bar">
+        <button class="btn solid" data-ctrl="lqr" aria-pressed="true">LQR</button>
+        <button class="btn" data-ctrl="pid" aria-pressed="false">PID on tilt only</button>
+        <button class="btn" data-ctrl="off" aria-pressed="false">No control</button>
+        <span class="mono small" id="pend-info"></span>
+      </div>
+    </div>
+    <p class="note">A browser illustration with its own parameters, not data or gains from the robot.</p>
+
+    <div class="industry" data-reveal>
+      <p class="mono">Industry · July 2025</p>
+      <h3>Engineering intern, Sagemcom Tunisia</h3>
+      <p>Supported the semi-automation of a Flex Press machine: electrical cabling, pneumatic integration and sensor–actuator coordination, following the workshop's ISO-standard procedures.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── ART (scrolls sideways) ───────────── -->
+<section id="art" class="night" data-nav="#190f26,#ffffff">
+  <div class="scrub">
+  <div class="pin">
+    <header class="head">
+      <p class="mono">Freelance 3D artist</p>
+      <h2>Off the clock</h2>
+      <p>Blender renders: the same craft behind my simulations.</p>
+    </header>
+    <div class="track" id="track">
+      <figure><img src="assets/img/art/camera-head.jpg" alt="Character with a camera for a head in a gallery"></figure>
+      <figure><img src="assets/img/art/forest.jpg" alt="Forest clearing at dusk"></figure>
+      <figure><img src="assets/img/art/disco-ball.jpg" alt="Disco ball render"></figure>
+      <figure><img src="assets/img/art/mushroom.jpg" alt="Small mushroom character with fireflies"></figure>
+      <figure><img src="assets/img/art/mech-arms.jpg" alt="Figure with mechanical tentacle arms"></figure>
+      <figure><img src="assets/img/art/eye-head.jpg" alt="One-eyed creature sculpture"></figure>
+      <figure><img src="assets/img/art/fracture.jpg" alt="Shattering glass ring in mist"></figure>
+      <figure><img src="assets/img/art/skulls.jpg" alt="Tower surrounded by floating skulls"></figure>
+      <p class="more"><a href="https://www.behance.net/ayoubhechmi" target="_blank" rel="noopener">More on<br>Behance →</a></p>
+    </div>
+  </div>
+  </div>
+  <p class="wrap aside">I was also the Media Manager of Cinéradio INSAT club, and was director of photography on a short film honored at FIFAK.</p>
+</section>
+
+<!-- ───────────── CONTACT ───────────── -->
+<section id="contact" class="block cobalt" data-nav="#1b34c4,#ffffff">
+  <div class="wrap">
+    <h2 data-reveal>Got something<br>that needs to<br><em>move?</em></h2>
+    <p class="big" data-reveal>I'm looking for a 4–6 month end-of-studies internship, Starting from February to August 2027. Arabic (native), English (C1), French (B2).</p>
+    <p class="mono">Python · C/C++ · Blender (bpy) · PyTorch · OpenCV · FastAPI · PostgreSQL · Docker · MQTT · Raspberry Pi · Arduino · PID/LQR</p>
+    <div class="cta">
+      <button class="btn solid" data-mail>Email me</button>
+      <a class="btn" href="https://www.linkedin.com/in/ayoub-hechmi" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://www.behance.net/ayoubhechmi" target="_blank" rel="noopener">Behance</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<dialog id="maildlg">
+  <button class="x" aria-label="Close">×</button>
+  <h3>Say hello</h3>
+  <p class="addr" id="mail-addr"></p>
+  <div class="cta">
+    <button class="btn solid" id="mail-copy">Copy address</button>
+    <a class="btn" id="mail-gmail" target="_blank" rel="noopener">Write in Gmail</a>
+    <a class="btn" id="mail-app">Open mail app</a>
+  </div>
+</dialog>
+
+<dialog id="lightbox"><img alt=""><button class="x" aria-label="Close">×</button></dialog>
+
+<noscript><p style="padding:20px">This portfolio is interactive and needs JavaScript.</p></noscript>
+</body>
+</html>
